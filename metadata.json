@@ -1,0 +1,6 @@
+{
+  "name": "PLAYID LIVE - ตารางบอลสด & ดูบอลออนไลน์",
+  "description": "ระบบดูบอลออนไลน์ ถ่ายทอดสดฟุตบอลทุกลีก พร้อมตัวเล่น HLS และตารางแข่งขันเรียลไทม์",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

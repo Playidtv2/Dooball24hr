@@ -1,0 +1,1690 @@
+<html lang="th">
+ <head> 
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <title>LIVE WEB TV SYSTEM - ตารางบอลสด &amp; ดูบอลออนไลน์</title> 
+  <!-- ฝังไลบรารี HLS.js สำหรับเล่นวิดีโอ .m3u8 ในเว็บ --> 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> 
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&amp;display=swap" rel="stylesheet"> 
+  <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --primary:#0a84ff;--glow:rgba(10,132,255,0.25);
+            --bg:#0b0c10;--s1:#101018;--s2:#181824;--s3:#222236;
+            --card:#121220;--bdr:#252538;
+            --t1:#eeeff2;--t2:#8888a0;
+            --red:#e94560;--green:#10b981;
+        }
+        body{background:var(--bg);color:var(--t1);font-family:'Prompt',sans-serif;min-height:100vh}
+
+        /* HEADER */
+        .hdr{background:rgba(16,16,24,.9);backdrop-filter:blur(18px);border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:100}
+        .hdr-in{max-width:1440px;margin:0 auto;padding:0 20px;height:58px;display:flex;align-items:center;gap:14px}
+        .logo{font-size:1.5rem;font-weight:800;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block}
+        .logo .j{color:var(--primary)}.logo .t{color:var(--red)}
+        .srch{flex:1;max-width:400px;position:relative}
+        .srch input{width:100%;padding:8px 14px;background:var(--s2);border:1px solid var(--bdr);border-radius:9px;color:var(--t1);font-size:.88rem;outline:0;transition:.2s}
+        .srch input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--glow)}
+        .bdg{background:var(--primary);color:#fff;padding:4px 11px;border-radius:16px;font-size:.75rem;font-weight:600}
+
+        /* NAVIGATION BAR */
+        .cbar{background:var(--s1);border-bottom:1px solid var(--bdr);position:sticky;top:58px;z-index:99;overflow-x:auto}
+        .cbar-in{max-width:1440px;margin:0 auto;padding:9px 20px;display:flex;gap:8px;align-items:center;width:max-content}
+        .cb{padding:6px 14px;border-radius:8px;border:1px solid var(--bdr);background:0;color:var(--t2);cursor:pointer;font-size:.8rem;font-weight:500;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+        .cb:hover{border-color:var(--primary);color:var(--t1)}
+        .cb.on{background:var(--primary);border-color:var(--primary);color:#fff}
+
+        /* MAIN CONTENT CONTAINER */
+        .mn{max-width:1440px;margin:0 auto;padding:22px 20px 40px;display:flex;flex-direction:column;gap:20px}
+
+        /* VPN RECOMMENDATION BOX */
+        .vpn-box{background:linear-gradient(135deg, rgba(233,69,96,0.1), rgba(10,132,255,0.05));border:1px solid rgba(233,69,96,0.3);border-radius:11px;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+        .vpn-info{display:flex;align-items:center;gap:12px}
+        .vpn-info i{font-size:1.4rem;color:var(--red)}
+        .vpn-title{font-size:.9rem;font-weight:700;color:#fff}
+        .vpn-sub{font-size:.78rem;color:var(--t2)}
+        .vpn-btns{display:flex;gap:8px}
+        .btn-vpn{background:var(--red);color:#fff;padding:6px 12px;border-radius:7px;text-decoration:none;font-size:.78rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:.2s}
+        .btn-vpn:hover{filter:brightness(1.1)}
+        .btn-guide{background:var(--s2);border:1px solid var(--bdr);color:var(--t1);padding:6px 12px;border-radius:7px;text-decoration:none;font-size:.78rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:.2s}
+        .btn-guide:hover{border-color:var(--primary)}
+
+        /* VIDEO PLAYER CONTAINER */
+        .player-card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.5)}
+        .player-hdr{background:var(--s1);padding:12px 16px;border-bottom:1px solid var(--bdr);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+        .player-title{font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:8px}
+        .live-tag{background:var(--red);color:#fff;font-size:.65rem;font-weight:800;padding:2px 6px;border-radius:4px;animation:pulse 1.5s infinite}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+
+        .player-controls-top{display:flex;align-items:center;gap:10px}
+        .toggle-proxy{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--t2);cursor:pointer;background:var(--s2);padding:4px 10px;border-radius:6px;border:1px solid var(--bdr)}
+        .btn-tool{background:var(--s2);border:1px solid var(--bdr);color:var(--t1);padding:4px 10px;border-radius:6px;font-size:.78rem;cursor:pointer;transition:.2s}
+        .btn-tool:hover{border-color:var(--primary)}
+
+        .vw{position:relative;width:100%;aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center}
+        video{width:100%;height:100%;object-fit:contain}
+
+        .pl-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:20;padding:20px;text-align:center}
+        .pl-overlay.gone{display:none}
+
+        /* CUSTOM URL BAR */
+        .url-bar{background:var(--s1);padding:10px 16px;border-bottom:1px solid var(--bdr);display:flex;gap:8px;align-items:center}
+        .url-bar input{flex:1;background:var(--s2);border:1px solid var(--bdr);padding:6px 12px;border-radius:6px;color:var(--t1);font-size:.8rem;outline:0}
+        .url-bar input:focus{border-color:var(--primary)}
+        .btn-play-url{background:var(--primary);color:#fff;border:0;padding:6px 14px;border-radius:6px;font-size:.8rem;font-weight:600;cursor:pointer;transition:.2s}
+        .btn-play-url:hover{filter:brightness(1.1)}
+
+        /* SECURITY STATUS BAR (ซ่อนลิงก์/Token ป้องกันคนอื่นเห็น) */
+        .sec-status-bar{background:#0d0d14;padding:8px 16px;border-top:1px solid var(--bdr);display:flex;align-items:center;justify-content:between;font-size:0.75rem;color:var(--t2)}
+
+        /* MATCHES TABLE & FILTERS */
+        .filter-card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+        .filter-selects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+        select{background:var(--s2);border:1px solid var(--bdr);color:var(--t1);padding:7px 12px;border-radius:8px;font-size:.82rem;outline:0;cursor:pointer}
+        select:focus{border-color:var(--primary)}
+
+        .table-wrap{background:var(--card);border:1px solid var(--bdr);border-radius:12px;overflow-x:auto}
+        table{width:100%;border-collapse:collapse;text-align:left;font-size:.85rem}
+        th{background:var(--s1);color:var(--t2);padding:12px 14px;font-weight:600;border-bottom:1px solid var(--bdr);text-transform:uppercase;font-size:.75rem}
+        td{padding:12px 14px;border-bottom:1px solid rgba(37,37,56,0.5)}
+        tr.league-row{background:var(--s2);font-weight:700;color:var(--primary)}
+        tr.league-row td{padding:8px 14px;border-bottom:1px solid var(--bdr)}
+
+        .team-cell{display:flex;align-items:center;gap:8px}
+        .team-cell.right{justify-content:flex-end}
+        .team-logo{width:24px;height:24px;object-fit:contain;background:var(--s2);border-radius:50%;padding:2px;border:1px solid var(--bdr)}
+        .score-badge{font-weight:800;color:var(--red);font-family:monospace;font-size:.95rem;text-align:center}
+        
+        .badge-status{padding:2px 8px;border-radius:4px;font-size:.7rem;font-weight:700;display:inline-block}
+        .badge-live{background:rgba(233,69,96,0.15);color:var(--red);border:1px solid rgba(233,69,96,0.3)}
+        .badge-ft{background:rgba(255,255,255,0.05);color:var(--t2);border:1px solid var(--bdr)}
+        .badge-time{background:rgba(10,132,255,0.15);color:var(--primary);border:1px solid rgba(10,132,255,0.3)}
+
+        .btn-ch{background:rgba(10,132,255,0.1);color:var(--primary);border:1px solid rgba(10,132,255,0.25);padding:4px 10px;border-radius:6px;font-size:.75rem;font-weight:600;cursor:pointer;transition:.2s}
+        .btn-ch:hover{background:var(--primary);color:#fff}
+
+        .ch-drawer{background:var(--s1);padding:10px 16px;border-bottom:1px solid var(--bdr)}
+        .ch-list{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+        .btn-stream{background:var(--card);border:1px solid var(--bdr);color:var(--t1);padding:6px 12px;border-radius:8px;font-size:.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.2s}
+        .btn-stream:hover{border-color:var(--primary);color:var(--primary)}
+        .btn-stream img{width:16px;height:16px;object-fit:contain}
+
+        /* MODAL SELECTOR STYLES */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(6px); display: flex; align-items: center;
+            justify-content: center; z-index: 10000;
+        }
+        .modal-content {
+            background: #141419; border: 1px solid var(--bdr); width: 90%;
+            max-width: 460px; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            animation: modalScaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes modalScaleUp {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; border-bottom: 1px solid var(--s3);
+        }
+        .modal-header h3 { color: #fff; font-size: 16px; font-weight: 600; margin: 0; }
+        .modal-close { background: none; border: none; color: var(--t2); font-size: 24px; cursor: pointer; }
+        .modal-close:hover { color: #fff; }
+        .modal-body { padding: 20px; }
+        .modal-subtitle { color: var(--t2); font-size: 13px; margin-bottom: 16px; margin-top: 0; }
+        .player-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        @media (max-width: 480px) { .player-grid { grid-template-columns: 1fr; } }
+        .player-btn {
+            background: var(--s2); border: 1px solid var(--bdr); border-radius: 12px;
+            padding: 14px; text-align: left; cursor: pointer; transition: all 0.2s ease;
+            display: flex; flex-direction: column; gap: 4px; font-family: 'Prompt', sans-serif;
+        }
+        .player-btn:hover { background: var(--s3); border-color: var(--primary); transform: translateY(-2px); }
+        .p-icon { font-size: 20px; margin-bottom: 4px; }
+        .p-title { color: #fff; font-size: 14px; font-weight: 600; }
+        .p-desc { color: var(--t2); font-size: 11px; }
+
+        /* TOAST NOTIFICATION */
+        #custom-toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #111; color: #fff; padding: 10px 20px; border-radius: 8px;
+            font-size: 13px; z-index: 9999; border: 1px solid var(--bdr);
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        }
+
+        .hidden{display:none !important}
+    </style> 
+ </head> 
+ <body> 
+  <!-- HEADER --> 
+  <header class="hdr"> 
+   <div class="hdr-in"> 
+    <a href="https://tinyurl.com/playidv4" class="logo"><span class="j"> PLAYID&amp;</span><span class="t">LIVE </span></a> 
+    <div class="srch"> 
+     <input id="sI" type="text" onkeyup="filterTableBySearch()" placeholder="ค้นหาทีม / ลีกการแข่งขัน..."> 
+    </div> 
+    <span class="bdg">⚽ SOCCER LIVE</span> 
+   </div> 
+  </header> 
+
+      <div class="vpn-sub">
+       แนะนำเปิดใช้งาน Cloudflare VPN (1.1.1.1) เพื่อข้ามการบล็อกสัญญาณจราจรทางอินเทอร์เน็ต
+      </div> 
+     </div> 
+    </div> 
+    <div class="vpn-btns"> 
+     <a href="https://one.one.one.one" target="_blank" class="btn-vpn"><i class="fa-solid fa-download"></i> โหลด 1.1.1.1</a> 
+     <a href="https://www.youtube.com/watch?v=79kN5Rc-r7M" target="_blank" class="btn-guide"><i class="fa-brands fa-youtube"></i> วิธีใช้งาน</a> 
+    </div> 
+   </div> 
+
+        league: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 พรีเมียร์ลีก อังกฤษ",
+        matches: [
+            {
+                matchKey: "Arsenal_Chelsea_Today",
+                homeTeam: "อาร์เซน่อล",
+                awayTeam: "เชลซี",
+                homeLogo: "https://placehold.co/40x40/1f1f1f/E50914?text=ARS",
+                awayLogo: "https://placehold.co/40x40/1f1f1f/0057B8?text=CHE",
+                date: new Date().toLocaleDateString("th-TH"),
+                status: "LIVE",
+                score: "2 - 1",
+                channels: [
+                    { channel: "True Premier Football 1", logo: "https://placehold.co/32x32/E50914/ffffff?text=TP1", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
+                    { channel: "True Premier Football 2", logo: "https://placehold.co/32x32/E50914/ffffff?text=TP2", url: "https://playertest.longtailvideo.com/adaptive/oceans/oceans.m3u8" }
+                ]
+            }
+        ]
+    }
+];
+
+function getPlayableUrl(rawUrl) {
+    if (!rawUrl) return "";
+    let cleanUrl = rawUrl.trim();
+    if (!useProxy) return cleanUrl;
+    if (cleanUrl.startsWith(PROXY_BASE_URL)) return cleanUrl;
+    return `${PROXY_BASE_URL}${encodeURIComponent(cleanUrl)}&referer=https://doodii.me`;
+}
+
+// เมื่อคลิกปุ่มช่อง จะเปิด Modal ให้ผู้เล่นเลือกเครื่องเล่น
+function openPlayerModal(rawUrl, homeTeam, awayTeam, league, channelName) {
+    if (!rawUrl) return;
+    currentStreamUrl = rawUrl;
+    currentMatchTitle = `${league} : ${homeTeam} vs ${awayTeam} (${channelName})`;
+    
+    document.getElementById("modal-match-title").textContent = `${homeTeam} vs ${awayTeam}`;
+    document.getElementById("playerModal").style.display = "flex";
+}
+
+function closePlayerModal() {
+    document.getElementById("playerModal").style.display = "none";
+}
+
+// จัดการเมื่อผู้ใช้คลิกเลือก Player แต่ละประเภทจาก Modal
+function selectPlayer(type) {
+    closePlayerModal();
+    const finalProxyUrl = getPlayableUrl(currentStreamUrl);
+
+    if (type === 'web') {
+        showToast("📺 กำลังเปิดเล่นผ่าน Web Player...");
+        playOnWebPlayer(finalProxyUrl, currentMatchTitle);
+    } 
+    else if (type === 'vlc') {
+        showToast("🟠 กำลังเปิดผ่าน VLC Media Player...");
+        window.location.href = `vlc://${finalProxyUrl}`;
+    } 
+    else if (type === 'mx') {
+        showToast("🎬 กำลังเปิดผ่าน MX Player...");
+        const mxIntent = `intent://${finalProxyUrl.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.mxtech.videoplayer.ad;S.title=${encodeURIComponent(currentMatchTitle)};end;`;
+        window.location.href = mxIntent;
+    } 
+    else if (type === 'potplayer') {
+        showToast("💻 กำลังดาวน์โหลดไฟล์ .m3u สำหรับเปิดในโปรแกรม...");
+        downloadM3uPlaylist(finalProxyUrl, currentMatchTitle);
+    }
+}
+
+// เล่นบนเว็บเบราว์เซอร์หลัก
+function playOnWebPlayer(finalUrl, title) {
+    const video = document.getElementById("videoPlayer");
+    const titleElem = document.getElementById("playerTitle");
+    const overlay = document.getElementById("playerStateOverlay");
+
+    titleElem.innerHTML = `
+    if (hlsPlayer) {
+        hlsPlayer.destroy();
+        hlsPlayer = null;
+    }
+
+    if (Hls.isSupported()) {
+        hlsPlayer = new Hls({ enableWorker: true, lowLatencyMode: true });
+        hlsPlayer.loadSource(finalUrl);
+        hlsPlayer.attachMedia(video);
+        hlsPlayer.on(Hls.Events.MANIFEST_PARSED, function() {
+            video.play().catch(() => {});
+        });
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = finalUrl;
+        video.addEventListener("loadedmetadata", function() {
+            video.play();
+        });
+    }
+
+    scrollToPlayer();
+}
+
+function handleCustomUrlSubmit() {
+    const inputUrl = document.getElementById("streamUrlInput").value.trim();
+    if (inputUrl && !inputUrl.includes("••••")) {
+        openPlayerModal(inputUrl, "Custom", "Stream", "Direct Input", "Custom URL");
+    }
+}
+
+function handleProxyToggleChange() {
+    useProxy = document.getElementById("proxyToggleCheckbox").checked;
+}
+
+function reloadCurrentStream() {
+    if (currentStreamUrl) {
+        playOnWebPlayer(getPlayableUrl(currentStreamUrl), currentMatchTitle);
+    }
+}
+
+function scrollToPlayer() {
+    document.getElementById("playerBox").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function downloadM3uPlaylist(streamUrl, title) {
+    const m3uContent = `#EXTM3U\n#EXTINF:-1,${title}\n${streamUrl}`;
+    const blob = new Blob([m3uContent], { type: 'audio/x-mpegurl' });
+    const url = URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${title.replace(/[^a-zA-Z0-9]/g, '_')}.m3u`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function showToast(message) {
+    const toast = document.getElementById('custom-toast');
+    toast.textContent = message;
+    toast.style.opacity = '1';
+    setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+}
+
+async function parseMatches() {
+    try {
+        const res = await fetch("https://api-soccer.thai-play.com/api/v4/iptv/livescore/tvstation-doodii?token=JF6pHMnpVCRUeEsSqAAjTWA4GbGhMrpD");
+        const htmlText = await res.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlText, "text/html");
+
+        Object.keys(leagueMap).forEach(k => delete leagueMap[k]);
+
+        const allRows = doc.querySelectorAll("div.row");
+        let currentDate = new Date().toLocaleDateString("th-TH");
+
+        allRows.forEach(row => {
+            const dateNode = row.querySelector("b.fs-4");
+            if (dateNode) {
+                currentDate = dateNode.textContent.trim();
+                return;
+            }
+
+            if (!row.classList.contains("gy-3")) return;
+            const blocks = row.children;
+            let i = 0;
+            while (i < blocks.length) {
+                const statusBlock = blocks[i];
+                const infoBlock = blocks[i+1];
+                const channelBlock = blocks[i+2];
+                if (!statusBlock || !infoBlock || !channelBlock) break;
+
+                let statusText = statusBlock.textContent.trim() || "-";
+                const homeTeam = infoBlock.querySelector(".text-end p")?.textContent.trim() || "ทีมเหย้า";
+                const awayTeam = infoBlock.querySelector(".text-start p")?.textContent.trim() || "ทีมเยือน";
+
+                const logos = infoBlock.querySelectorAll("img");
+                const homeLogo = logos[0]?.src || "https://placehold.co/40x40/1f1f1f/ffffff?text=HOME";
+                const awayLogo = logos[1]?.src || "https://placehold.co/40x40/1f1f1f/ffffff?text=AWAY";
+
+                const scoreText = infoBlock.querySelector(".col-lg-2 p")?.textContent.trim() || "VS";
+                const leagueNode = row.closest(".col-lg-12")?.previousElementSibling?.querySelector("strong.text-uppercase");
+                const leagueFull = leagueNode ? leagueNode.textContent.trim().replace("|", ":") : "ฟุตบอลกระชับมิตร / ไม่ระบุลีก";
+
+                if (!leagueMap[leagueFull]) leagueMap[leagueFull] = [];
+
+                const matchKey = homeTeam + "_" + awayTeam + "_" + currentDate;
+                let match = leagueMap[leagueFull].find(m => m.matchKey === matchKey);
+                if (!match) {
+                    match = { matchKey, homeTeam, awayTeam, homeLogo, awayLogo, date: currentDate, status: statusText, score: scoreText, channels: [] };
+                    leagueMap[leagueFull].push(match);
+                }
+
+                const streams = channelBlock.querySelectorAll("img.iam-list-tv");
+                streams.forEach(stream => {
+                    let url = stream.getAttribute("data-url");
+                    if (!url) return;
+                    url = url.replace(":443","").replace("/dooballfree-com/", "/do-ball.com/");
+                    match.channels.push({
+                        channel: stream.getAttribute("alt") || "ช่องถ่ายทอดสด",
+                        logo: stream.getAttribute("src") || "https://placehold.co/32x32/E50914/ffffff?text=TV",
+                        url
+                    });
+                });
+
+                i += 3;
+            }
+        });
+
+        updateLeagueDropdown();
+        renderFilteredMatches();
+    } catch (err) {
+        loadMockData();
+    }
+}
+
+function loadMockData() {
+    Object.keys(leagueMap).forEach(k => delete leagueMap[k]);
+    sampleMatchData.forEach(item => {
+        leagueMap[item.league] = item.matches;
+    });
+    updateLeagueDropdown();
+    renderFilteredMatches();
+}
+
+function updateLeagueDropdown() {
+    const leagueSelect = document.getElementById("leagueSelect");
+    leagueSelect.innerHTML = '<option value="all">🏆 ทุกลีกการแข่งขัน</option>';
+    Object.keys(leagueMap).forEach(league => {
+        const opt = document.createElement("option");
+        opt.value = league;
+        opt.textContent = league;
+        leagueSelect.appendChild(opt);
+    });
+}
+
+function getStatusBadge(status) {
+    const raw = (status || "").trim().toUpperCase();
+    if (raw === "FT") return `<span class="badge-status badge-ft">FT</span>`;
+    if (raw === "-" || raw === "LIVE") return `<span class="badge-status badge-live">LIVE</span>`;
+    return `<span class="badge-status badge-time">${raw}</span>`;
+}
+
+function renderFilteredMatches() {
+    const selectedLeague = document.getElementById("leagueSelect").value;
+    const tbody = document.getElementById("matchesTableBody");
+    tbody.innerHTML = "";
+
+    let total = 0;
+
+    Object.keys(leagueMap).forEach(league => {
+        if (selectedLeague !== "all" && selectedLeague !== league) return;
+
+        const filteredList = leagueMap[league];
+        if (filteredList.length === 0) return;
+
+        const headerTr = document.createElement("tr");
+        headerTr.className = "league-row";
+        headerTr.innerHTML = `<td colspan="6"><i class="fa-solid fa-trophy"></i> ${league}</td>`;
+        tbody.appendChild(headerTr);
+
+        filteredList.forEach(match => {
+            total++;
+            appendMatchRow(tbody, match, league);
+        });
+    });
+
+    if (total === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--t2);">ไม่พบตารางการแข่งขัน</td></tr>`;
+    }
+}
+
+function appendMatchRow(tbody, match, league) {
+    const tr = document.createElement("tr");
+    const count = match.channels.length;
+    const btnHtml = count > 0 
+        ? `<button onclick="toggleChannelRow(this)" class="btn-ch">ดูบอล (${count})</button>`
+        : `<span style="color:var(--t2)">-</span>`;
+
+    tr.innerHTML = `
+        <td><div class="team-cell right"><span style="font-weight:600">${match.homeTeam}</span><img src="${match.homeLogo}" class="team-logo"></div></td>
+        <td class="score-badge">${match.score}</td>
+        <td><div class="team-cell"><img src="${match.awayLogo}" class="team-logo"><span style="font-weight:600">${match.awayTeam}</span></div></td>
+        <td style="text-align:center; font-family:monospace; color:var(--t2); font-size:0.8rem">${match.date}</td>
+        <td style="text-align:center">${getStatusBadge(match.status)}</td>
+        <td style="text-align:center">${btnHtml}</td>
+    `;
+
+    const chTr = document.createElement("tr");
+    chTr.className = "hidden";
+    chTr.innerHTML = `
+        <td colspan="6" class="ch-drawer">
+            <div class="ch-list">
+                <span style="font-size:0.78rem; color:var(--t2)">เลือกลิงก์สตรีม:</span>
+                ${match.channels.map(ch => `
+                    <button onclick="openPlayerModal('${ch.url}', '${match.homeTeam}', '${match.awayTeam}', '${league}', '${ch.channel}')" class="btn-stream">
+                        <img src="${ch.logo}" onerror="this.style.display='none'">
+                        <span>${ch.channel}</span>
+                        <i class="fa-solid fa-play" style="font-size:0.6rem; color:var(--primary)"></i>
+                    </button>
+                `).join("")}
+            </div>
+        </td>
+    `;
+
+    tbody.appendChild(tr);
+    tbody.appendChild(chTr);
+}
+
+function toggleChannelRow(btn) {
+    const matchRow = btn.closest("tr");
+    const channelRow = matchRow.nextElementSibling;
+    channelRow.classList.toggle("hidden");
+}
+
+function filterTableBySearch() {
+    const input = document.getElementById("sI").value.toLowerCase();
+    const rows = document.querySelectorAll("#matchesTableBody tr");
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(input) ? "" : "none";
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    parseMatches();
+    setInterval(parseMatches, 60000);
+});
+</script> 
+ </body>
+</html>
+
+ดึง API https://api-soccer.thai-play.com/api/v4/iptv/livescore/tvstation-doodii?token=JF6pHMnpVCRUeEsSqAAjTWA4GbGhMrp
+โครงสร้างไน จะแบบนี้
+<link href="https://api-soccer.thai-play.com/css/bootstrap-custom.css" rel="stylesheet">
+<div class="container text-light" id="livescore">
+        <br>
+        <div class="row justify-content-center my-4">
+            <div class="col-lg-10 d-flex my-auto justify-content-center" style="background: #1b1b1b;
+            filter: ">
+                <b class="fs-4 my-2" style="color: white;font-weight: bold; font-size: 1.4rem"> วันที่ 15 พ.ย 2569</b>
+            </div>
+        </div>
+                    <div class="row justify-content-center">
+                <div class="col-lg-10 col-12 mb-4">
+                    <div class="row">
+                                                            <div class="col-lg-1 col-2 my-auto" style="padding: 0px;">
+         <img src="" class="img-fluid">
+   </div>
+<div class="col-lg-10 col-10 my-auto" style="padding: 0px;">
+      <strong class="text-white px-2 py-2 text-uppercase my-auto">
+                  Europe UEFA Nations League
+               </strong>
+</div>                                                </div>
+                </div>
+                <div class="col-lg-12 col-12 text-center mb-4">
+                    <div class="row gy-3">
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        -
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">ลัตเวีย</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/15/18735.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/15/18639.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >อาร์เมเนีย</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676750" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676750" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676750" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676750" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        -
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">ไซปรัส</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/2/18626.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/20/18836.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >มอนเตเนโกร</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/cr3PJK6LjqFrAWWyphZSuvv5BjnYyKJsiam2.png" class="iam-list-tv" data-fixture="19676751" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-2" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/cr3PJK6LjqFrAWWyphZSuvv5BjnYyKJsiam2.png" class="iam-list-tv" data-fixture="19676751" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-2" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/cr3PJK6LjqFrAWWyphZSuvv5BjnYyKJsiam2.png" class="iam-list-tv" data-fixture="19676751" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-2" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/cr3PJK6LjqFrAWWyphZSuvv5BjnYyKJsiam2.png" class="iam-list-tv" data-fixture="19676751" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-2" style="width: 2.7em">
+                                                            </div>
+                                            </div>
+                </div>
+            </div>
+                    <div class="row justify-content-center">
+                <div class="col-lg-10 col-12 mb-4">
+                    <div class="row">
+                                                            <div class="col-lg-1 col-2 my-auto" style="padding: 0px;">
+         <img src="" class="img-fluid">
+   </div>
+<div class="col-lg-10 col-10 my-auto" style="padding: 0px;">
+      <strong class="text-white px-2 py-2 text-uppercase my-auto">
+                  England Women&#039;s Super League
+               </strong>
+</div>                                                </div>
+                </div>
+                <div class="col-lg-12 col-12 text-center mb-4">
+                    <div class="row gy-3">
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        -
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">แอสตัน วิลล่า ญ</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/6/132710.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/1/62849.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >เบอร์มิงแฮม ญ</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19784487" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19784487" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19784487" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19784487" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        23:30
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">อาเซนอล ญ</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/31/62847.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/14/132782.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >London City Lionesses W</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19784497" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19784497" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19784497" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19784497" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                            </div>
+                                            </div>
+                </div>
+            </div>
+                <br>
+        <div class="row justify-content-center my-4">
+            <div class="col-lg-10 d-flex my-auto justify-content-center" style="background: #1b1b1b;
+            filter: ">
+                <b class="fs-4 my-2" style="color: white;font-weight: bold; font-size: 1.4rem"> วันที่ 16 พ.ย 2569</b>
+            </div>
+        </div>
+                    <div class="row justify-content-center">
+                <div class="col-lg-10 col-12 mb-4">
+                    <div class="row">
+                                                            <div class="col-lg-1 col-2 my-auto" style="padding: 0px;">
+         <img src="" class="img-fluid">
+   </div>
+<div class="col-lg-10 col-10 my-auto" style="padding: 0px;">
+      <strong class="text-white px-2 py-2 text-uppercase my-auto">
+                  Europe UEFA Nations League
+               </strong>
+</div>                                                </div>
+                </div>
+                <div class="col-lg-12 col-12 text-center mb-4">
+                    <div class="row gy-3">
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        00:00
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">ฟินแลนด์</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/10/18570.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/24/18872.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >ซานมาริโน</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/cr3PJK6LjqFrAWWyphZSuvv5BjnYyKJsiam2.png" class="iam-list-tv" data-fixture="19676748" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-2" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/cr3PJK6LjqFrAWWyphZSuvv5BjnYyKJsiam2.png" class="iam-list-tv" data-fixture="19676748" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-2" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/cr3PJK6LjqFrAWWyphZSuvv5BjnYyKJsiam2.png" class="iam-list-tv" data-fixture="19676748" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-2" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/cr3PJK6LjqFrAWWyphZSuvv5BjnYyKJsiam2.png" class="iam-list-tv" data-fixture="19676748" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-2" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        00:00
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">เบลารุส</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/10/18634.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/17/18641.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >แอลเบเนีย</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676749" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676749" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676749" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676749" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        02:45
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">สเปน</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/22/18710.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/21/18645.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >อังกฤษ</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/u09TcaaBHclPY21DkjnQUs15KnEVvJpsiam3.png" class="iam-list-tv" data-fixture="19676652" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax10/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-3" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/u09TcaaBHclPY21DkjnQUs15KnEVvJpsiam3.png" class="iam-list-tv" data-fixture="19676652" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax10/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-3" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/u09TcaaBHclPY21DkjnQUs15KnEVvJpsiam3.png" class="iam-list-tv" data-fixture="19676652" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax10/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-3" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/u09TcaaBHclPY21DkjnQUs15KnEVvJpsiam3.png" class="iam-list-tv" data-fixture="19676652" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax10/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-3" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        02:45
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">โครเอเชีย</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/28/18588.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/30/18718.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >เช็ก</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/KuYqPsrL6rIxvBK6cOxT56K5kj4uAV8siam4.png" class="iam-list-tv" data-fixture="19676653" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax102/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-4" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/KuYqPsrL6rIxvBK6cOxT56K5kj4uAV8siam4.png" class="iam-list-tv" data-fixture="19676653" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax102/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-4" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/KuYqPsrL6rIxvBK6cOxT56K5kj4uAV8siam4.png" class="iam-list-tv" data-fixture="19676653" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax102/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-4" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/KuYqPsrL6rIxvBK6cOxT56K5kj4uAV8siam4.png" class="iam-list-tv" data-fixture="19676653" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax102/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-4" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        02:45
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">ฝรั่งเศษ</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/23/18647.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/28/18716.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >ตุรกี</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/DfF41JK9gkvbOlfl6ZAbXDqq6hUmGT2siam5.png" class="iam-list-tv" data-fixture="19676654" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-5" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/DfF41JK9gkvbOlfl6ZAbXDqq6hUmGT2siam5.png" class="iam-list-tv" data-fixture="19676654" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-5" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/DfF41JK9gkvbOlfl6ZAbXDqq6hUmGT2siam5.png" class="iam-list-tv" data-fixture="19676654" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-5" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/DfF41JK9gkvbOlfl6ZAbXDqq6hUmGT2siam5.png" class="iam-list-tv" data-fixture="19676654" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-5" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        02:45
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">เบลเยี่ยม</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/23/18743.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/2/18658.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >อิตาลี่</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/siam6.png" class="iam-list-tv" data-fixture="19676655" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax8/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-6" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/siam6.png" class="iam-list-tv" data-fixture="19676655" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax8/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-6" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/siam6.png" class="iam-list-tv" data-fixture="19676655" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax8/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-6" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/siam6.png" class="iam-list-tv" data-fixture="19676655" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax8/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-6" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        22:00
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">คาซัคสถาน</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/11/18603.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/24/18648.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >สโลวาเกีย</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676746" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676746" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676746" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676746" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        22:00
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">เกาะแฟโร</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/25/18777.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/26/18778.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >มอลโดวา</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/cr3PJK6LjqFrAWWyphZSuvv5BjnYyKJsiam2.png" class="iam-list-tv" data-fixture="19676747" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-2" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/cr3PJK6LjqFrAWWyphZSuvv5BjnYyKJsiam2.png" class="iam-list-tv" data-fixture="19676747" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-2" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/cr3PJK6LjqFrAWWyphZSuvv5BjnYyKJsiam2.png" class="iam-list-tv" data-fixture="19676747" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-2" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/cr3PJK6LjqFrAWWyphZSuvv5BjnYyKJsiam2.png" class="iam-list-tv" data-fixture="19676747" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax4/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-2" style="width: 2.7em">
+                                                            </div>
+                                            </div>
+                </div>
+            </div>
+                    <div class="row justify-content-center">
+                <div class="col-lg-10 col-12 mb-4">
+                    <div class="row">
+                                                            <div class="col-lg-1 col-2 my-auto" style="padding: 0px;">
+         <img src="" class="img-fluid">
+   </div>
+<div class="col-lg-10 col-10 my-auto" style="padding: 0px;">
+      <strong class="text-white px-2 py-2 text-uppercase my-auto">
+                  Africa Africa Cup of Nations Qualifications
+               </strong>
+</div>                                                </div>
+                </div>
+                <div class="col-lg-12 col-12 text-center mb-4">
+                    <div class="row gy-3">
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        20:00
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">ซูดาน</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/13/18829.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/30/18558.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >เซเนกัล</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19888902" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19888902" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19888902" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19888902" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        20:00
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">นามิเบีย</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/21/18741.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/28/18780.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >แคเมอรูน</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/bein-sport-th-2.png" class="iam-list-tv" data-fixture="19888908" data-url="https://doodii-1.akamomo558.top/xstream/bein002/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 2 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/bein-sport-th-2.png" class="iam-list-tv" data-fixture="19888908" data-url="https://doodii-1.akamomo558.top/xstream/bein002/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 2 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/bein-sport-th-2.png" class="iam-list-tv" data-fixture="19888908" data-url="https://doodii-1.akamomo558.top/xstream/bein002/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 2 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/bein-sport-th-2.png" class="iam-list-tv" data-fixture="19888908" data-url="https://doodii-1.akamomo558.top/xstream/bein002/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 2 (Thailand)" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        20:00
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">ซิมบับเว</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/19/18547.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/2/18786.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >อิเควทอเรียลกินี</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/0rp3HnvgY5kT0Ru9ImsRMRj5dodjYvYa1077.png" class="iam-list-tv" data-fixture="19888912" data-url="https://doodii-1.akamomo558.top/xstream/bein001/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 1 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/0rp3HnvgY5kT0Ru9ImsRMRj5dodjYvYa1077.png" class="iam-list-tv" data-fixture="19888912" data-url="https://doodii-1.akamomo558.top/xstream/bein001/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 1 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/0rp3HnvgY5kT0Ru9ImsRMRj5dodjYvYa1077.png" class="iam-list-tv" data-fixture="19888912" data-url="https://doodii-1.akamomo558.top/xstream/bein001/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 1 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/0rp3HnvgY5kT0Ru9ImsRMRj5dodjYvYa1077.png" class="iam-list-tv" data-fixture="19888912" data-url="https://doodii-1.akamomo558.top/xstream/bein001/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 1 (Thailand)" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        22:00
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">โซมาเลีย</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/5/18885.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/25/18553.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >กานา</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19888916" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19888916" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19888916" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/dhYruZGT8FK0IhTPasplhSjV1hh1EqVtv-station-th-bein-sports-3-1079.png" class="iam-list-tv" data-fixture="19888916" data-url="https://doodii-1.akamomo558.top/xstream/bein003/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 3 (Thailand)" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        23:00
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">แอฟริกากลาง</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/3/18787.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/31/18783.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >เบนิน</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/bein-sport-th-2.png" class="iam-list-tv" data-fixture="19888911" data-url="https://doodii-1.akamomo558.top/xstream/bein002/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 2 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/bein-sport-th-2.png" class="iam-list-tv" data-fixture="19888911" data-url="https://doodii-1.akamomo558.top/xstream/bein002/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 2 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/bein-sport-th-2.png" class="iam-list-tv" data-fixture="19888911" data-url="https://doodii-1.akamomo558.top/xstream/bein002/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 2 (Thailand)" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/bein-sport-th-2.png" class="iam-list-tv" data-fixture="19888911" data-url="https://doodii-1.akamomo558.top/xstream/bein002/playlist.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="beIN Sports 2 (Thailand)" style="width: 2.7em">
+                                                            </div>
+                                            </div>
+                </div>
+            </div>
+                <br>
+        <div class="row justify-content-center my-4">
+            <div class="col-lg-10 d-flex my-auto justify-content-center" style="background: #1b1b1b;
+            filter: ">
+                <b class="fs-4 my-2" style="color: white;font-weight: bold; font-size: 1.4rem"> วันที่ 17 พ.ย 2569</b>
+            </div>
+        </div>
+                    <div class="row justify-content-center">
+                <div class="col-lg-10 col-12 mb-4">
+                    <div class="row">
+                                                            <div class="col-lg-1 col-2 my-auto" style="padding: 0px;">
+         <img src="" class="img-fluid">
+   </div>
+<div class="col-lg-10 col-10 my-auto" style="padding: 0px;">
+      <strong class="text-white px-2 py-2 text-uppercase my-auto">
+                  Europe UEFA Nations League
+               </strong>
+</div>                                                </div>
+                </div>
+                <div class="col-lg-12 col-12 text-center mb-4">
+                    <div class="row gy-3">
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        00:00
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">ไอซ์แลนด์</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/11/18635.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/27/18779.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >ลักเซมเบิร์ก</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676744" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676744" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676744" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676744" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        00:00
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">เอสโตเนีย</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/9/18697.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/2/18690.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >บัลแกเรีย</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676745" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676745" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676745" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676745" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        00:00
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">ลิทัวเนีย</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/25/27065.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/22/18870.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >ลิกเตนสไตน์</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676792" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676792" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676792" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676792" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        02:45
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">กรีซ</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/8/18568.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/25/18873.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >เซอร์เบีย</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676650" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676650" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676650" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676650" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        02:45
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">เยอรมนี</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/4/18660.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/6/18694.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >เนเธอร์แลนด์</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676651" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676651" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676651" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676651" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        02:45
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">นอร์ทมาซิโดเนีย</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/1/18689.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/6/18630.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >สโลวีเนีย</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676702" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676702" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676702" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676702" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        02:45
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">สวิตเซอร์แลนด์</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/20/18708.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/18/18706.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >สกอตแลนด์</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676703" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676703" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676703" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676703" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                            </div>
+                                                    <div class="col-lg-1 col-md-1 col-2 text-center align-middle border-end border-2 ">
+                                <div class="row">
+                                    <div class="col-lg-12 my-auto">
+                                                                                
+                                        02:45
+                                                                            </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-11 col-md-10 col-10 p-2 bg-dark">
+                                    <div class="row">
+                                        <div class="col-lg-4 col-md-4 col-5 text-end my-auto">
+                                            <p class="my-auto" style="color: #fff">ยิบรอลตาร์</p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/31/27487.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-2 my-auto">
+                                            <p class="my-auto">
+                                                                                                VS
+                                                                                            </p>
+                                        </div>
+                                        <div class="col-lg-1 col-md-1 col-1 text-center my-auto d-none d-md-block">
+                                            <img src="https://cdn.sportmonks.com/images/soccer/teams/3/18691.png"
+                                                            height="35px">
+                                        </div>
+                                        <div class="col-lg-4 col-md-4 col-5 text-start my-auto">
+                                            <p class="my-auto" style="color: #fff" >มอลตา</p>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="col-lg-12 bg-secondary " style="margin-bottom: 8px">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676793" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676793" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676793" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                                                                        <img src="https://image.thai-play.com/images/tv/JdcUZJ0aLWimhsL3c8gNqsWpuD1yhbDsiam1.png" class="iam-list-tv" data-fixture="19676793" data-url="https://doodii-cdn.m-fixer.net:8091/stream/monomax/monomax5/master.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTEvMTUvMjAyNiAzOjQzOjEyIFBNJmhhc2hfdmFsdWU9YkttckFyWGxLMHVYQjJpTHI2TXJNZz09JnZhbGlkbWludXRlcz0zNjAmaWQ9MQ==" alt="SIAM-1" style="width: 2.7em">
+                                                            </div>
+                                            </div>
+                </div>
+            </div>
+                <br>
+        <div class="row justify-content-center my-4">
+            <div class="col-lg-10 d-flex my-auto justify-content-center" style="background: #1b1b1b;
+            filter: ">
+                <b class="fs-4 my-2" style="color: white;font-weight: bold; font-size: 1.4rem"> </b>
+            </div>
+        </div>
+                <br>
+        <div class="row justify-content-center my-4">
+            <div class="col-lg-10 d-flex my-auto justify-content-center" style="background: #1b1b1b;
+            filter: ">
+                <b class="fs-4 my-2" style="color: white;font-weight: bold; font-size: 1.4rem"> </b>
+            </div>
+        </div>
+                <br>
+        <div class="row justify-content-center my-4">
+            <div class="col-lg-10 d-flex my-auto justify-content-center" style="background: #1b1b1b;
+            filter: ">
+                <b class="fs-4 my-2" style="color: white;font-weight: bold; font-size: 1.4rem"> </b>
+            </div>
+        </div>
+            </div>
+            
+            สร้างหน้าเว็บดุูบอล
+               <!-- STREAM VIDEO PLAYER SECTION --> 
+   <section id="playerBox" class="player-card"> 
+    <div class="player-hdr"> 
+     <div class="player-title"> 
+      <span class="live-tag">LIVE</span> 
+      <span id="playerTitle">⚽ เลือกคู่แข่งขันหรือช่องถ่ายทอดสดเพื่อเริ่มรับชม</span> 
+     </div> 
+     <div class="player-controls-top"> 
+      <label class="toggle-proxy"> <input type="checkbox" id="proxyToggleCheckbox" checked onchange="handleProxyToggleChange()"> <span>เปิด Proxy</span> </label> 
+      <button class="btn-tool" onclick="reloadCurrentStream()"><i class="fa-solid fa-rotate-right"></i> รีโหลด</button> 
+     </div> 
+    </div> 
+    <div class="url-bar"> 
+     <span style="font-size: 0.8rem; color: var(--t2);"><i class="fa-solid fa-link"></i> URL:</span> 
+     <input type="text" id="streamUrlInput" placeholder="กรอก URL สตรีม m3u8 หรือคลิกช่องจากตารางด้านล่าง"> 
+     <button class="btn-play-url" onclick="handleCustomUrlSubmit()">เล่นลิงก์</button> 
+    </div> 
+    <div id="videoContainer" class="vw"> 
+     <video id="videoPlayer" controls="" autoplay="" playsinline=""></video> 
+     <div id="playerStateOverlay" class="pl-overlay"> 
+      <i class="fa-solid fa-circle-play" style="font-size: 3rem; color: var(--primary);"></i> 
+      <div style="font-weight: 700; font-size: 1rem;">
+       พร้อมถ่ายทอดสด
+      </div> 
+      <div style="font-size: 0.8rem; color: var(--t2); max-width: 360px;">
+       เลือกช่องถ่ายทอดสดจากตารางการแข่งขันด้านล่าง เพื่อเปิดหน้าต่างเลือกเครื่องเล่นวิดีโอ
+      </div> 
+     </div> 
+    </div> 
+    <!-- Security Status Bar (ซ่อนข้อความลิงก์จริง ป้องกันคนอื่นมองเห็น Token/URL) --> 
+    <div class="sec-status-bar"> 
+     <span>🔒 SSL •••••••••••••••••••••••••••••••• (ซ่อนปลอดภัย)</span> 
+     <span id="streamStatusText">สถานะ: พร้อมใช้งาน</span> 
+    </div> 
+   </section> 
+   <!-- MATCHES TABLE SECTION --> 
+   <section id="matchesSection" style="display: flex; flex-direction: column; gap: 14px;"> 
+    <div class="filter-card"> 
+     <div style="display: flex; align-items: center; gap: 10px;"> 
+      <i class="fa-solid fa-trophy" style="color: var(--primary); font-size: 1.2rem;"></i> 
+      <div> 
+       <div style="font-weight: 700; font-size: 0.95rem;">
+        ตารางการแข่งขันฟุตบอลสด
+       </div> 
+       <div style="font-size: 0.75rem; color: var(--t2);">
+        อัปเดตตารางแข่งขันและช่องถ่ายทอดสดแบบเรียลไทม์
+       </div> 
+      </div> 
+     </div> 
+     <div class="filter-selects"> 
+      <select id="leagueSelect" onchange="renderFilteredMatches()"> <option value="all">🏆 ทุกลีกการแข่งขัน</option> </select> 
+      <select id="statusSelect" onchange="renderFilteredMatches()"> <option value="all">⚡ ทุกสถานะ</option> <option value="LIVE">🔴 ถ่ายทอดสด (LIVE)</option> <option value="FT">⚽ จบการแข่งขัน (FT)</option> <option value="UPCOMING">⏰ ยังไม่แข่งขัน</option> </select> 
+     </div> 
+    </div> 
+    <div class="table-wrap"> 
+     <table id="matchesTable"> 
+      <thead> 
+       <tr> 
+        <th style="text-align: right; width: 30%;">ทีมเหย้า</th> 
+        <th style="text-align: center; width: 12%;">สกอร์</th> 
+        <th style="text-align: left; width: 30%;">ทีมเยือน</th> 
+        <th style="text-align: center; width: 13%;">วันที่ / เวลา</th> 
+        <th style="text-align: center; width: 8%;">สถานะ</th> 
+        <th style="text-align: center; width: 7%;">ช่อง</th> 
+       </tr> 
+      </thead> 
+      <tbody id="matchesTableBody"> 
+       <tr> 
+        <td colspan="6" style="text-align: center; padding: 40px; color: var(--t2);"> <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 8px;"></i> 
+         <div>
+          กำลังโหลดตารางการแข่งขันล่าสุด...
+         </div> </td> 
+       </tr> 
+      </tbody> 
+     </table> 
+    </div> 
+   </section> 
+  </main> 
+  <!-- PLAYER SELECTOR MODAL (หน้าต่างเลือกเครื่องเล่นวิดีโอ) --> 
+  <div id="playerModal" class="modal-overlay" style="display: none;"> 
+   <div class="modal-content"> 
+    <div class="modal-header"> 
+     <h3 id="modal-match-title">เลือกเครื่องเล่นวิดีโอ</h3> 
+     <button class="modal-close" onclick="closePlayerModal()">×</button> 
+    </div> 
+    <div class="modal-body"> 
+     <p class="modal-subtitle">เลือกแอปพลิเคชันหรือช่องทางที่คุณต้องการรับชมการถ่ายทอดสดนี้</p> 
+     <div class="player-grid"> 
+      <button class="player-btn" onclick="selectPlayer('web')"> <span class="p-icon">📺</span> <span class="p-title">รับชมบนเว็บไซต์</span> <span class="p-desc">Web Player (Auto / PiP)</span> </button> 
+      <button class="player-btn" onclick="selectPlayer('vlc')"> <span class="p-icon">🟠</span> <span class="p-title">VLC Media Player</span> <span class="p-desc">รองรับ Windows / Mac / Mobile</span> </button> 
+      <button class="player-btn" onclick="selectPlayer('mx')"> <span class="p-icon">🎬</span> <span class="p-title">MX Player</span> <span class="p-desc">เปิดผ่านแอป Android ทันที</span> </button> 
+      <button class="player-btn" onclick="selectPlayer('potplayer')"> <span class="p-icon">💻</span> <span class="p-title">Daum PotPlayer</span> <span class="p-desc">ดาวน์โหลดไฟล์ .m3u เปิดใน PC</span> </button> 
+     </div> 
+    </div> 
+   </div> 
+  </div> 
+  <!-- Toast Notification --> 
+  <div id="custom-toast"></div> 
+  <script>
+const PROXY_BASE_URL = "https://123hd.cdn2-stream.workers.dev/?url=
+const leagueMap = {};
+let hlsPlayer = null;
+let useProxy = true;
+let currentStreamUrl = "";
+let currentMatchTitle = "";
+
+const sampleMatchData = [
+    {
+  <!-- NAVIGATION BAR --> 
+  <nav class="cbar"> 
+   <div class="cbar-in"> 
+    <a href="#matchesSection" class="cb on"> <i class="fa-solid fa-calendar-days"></i> ตารางแข่งวันนี้ </a> 
+    <button onclick="scrollToPlayer()" class="cb"> <i class="fa-solid fa-tv"></i> ตัวเล่นวิดีโอ </button> 
+   </div> 
+  </nav> 
+  <main class="mn"> 
+   <!-- VPN RECOMMENDATION BAR --> 
+   <div class="vpn-box"> 
+    <div class="vpn-info"> 
+     <i class="fa-solid fa-shield-halved"></i> 
+     <div> 
+      <div class="vpn-title">
+       คำแนะนำ!! ดูสตรีมไม่ได้ ภาพไม่มา สัญญาณค้าง
+      </div> 
